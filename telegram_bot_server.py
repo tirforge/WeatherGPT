@@ -646,7 +646,7 @@ def handle_message(msg):
                 if g and not g.get("outside"): city = None
         tg_send(chat_id, sos_card(city))
         return
-    if text.startswith("/report"):
+    if text == "/report" or text.startswith("/report "):
         parts = text[7:].strip().split(None, 1)
         if not parts:
             tg_send(chat_id, "Usage: /report waterlogging <road/landmark>\nTypes: waterlogging, flood, tree-fallen, power-cut")
