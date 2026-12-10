@@ -651,7 +651,31 @@
       if (p.aqi != null) { d.aqi = String(p.aqi); d.aqiLabel = p.aqiStatus; d.pm = p.pm25 != null ? String(p.pm25) : d.pm; }
       if (p.forecast.length) d.forecast = p.forecast.map(function (f) { return [f.day, f.hi + '°/' + f.lo + '°', f.prob]; });
       if (key === window.cur) paintDashLive(key);
-    }).catch(function () {});
+    }).catch(function () { paintDataFresh(); });
+  }
+  function paintDataFresh() {
+    var el = $('dataFresh');
+    if (!el) return;
+    var cached = WG.liveCache[window.cur || ''];
+    var at = cached && cached.at ? new Date(cached.at) : null;
+    if (!at || isNaN(at.getTime())) {
+      el.textContent = 'Sample data · live check pending';
+      el.className = 'fresh-badge is-sample';
+      return;
+    }
+    var mins = Math.max(0, Math.round((Date.now() - at.getTime()) / 60000));
+    var t = at.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + ' IST';
+    if (mins <= 15) {
+      el.textContent = 'Live · updated ' + mins + 'm ago · ' + t;
+      el.className = 'fresh-badge is-live';
+    } else if (mins <= 60) {
+      el.textContent = 'Live · updated ' + mins + 'm ago · getting stale · ' + t;
+      el.className = 'fresh-badge is-sample';
+    } else {
+      var hrs = Math.round(mins / 60 * 10) / 10;
+      el.textContent = 'Stale · updated ' + hrs + 'h ago · ' + t;
+      el.className = 'fresh-badge is-stale';
+    }
   }
   function paintDashLive(key) {
     var d = window.DATA[key];
@@ -662,6 +686,7 @@
     if (typeof renderForecast === 'function') renderForecast();
     var sub = $('dashSub');
     if (sub && WG.liveAt) sub.textContent = d.sub.split('·')[0].trim() + ' · Live ' + WG.liveAt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + ' IST · IMD v1.2';
+    paintDataFresh();
   }
   function dashBubble(sender, html, prov) {
     var body = $('chatBody');
@@ -1299,6 +1324,7 @@
         b.classList.toggle('active', b.getAttribute('data-city') === k);
       });
       try { paintAlertChrome(k); } catch (e) {}
+      try { paintDataFresh(); } catch (e1b) {}
       try { syncPreview(k); } catch (e2) {}
       dashPatchLive(k);
       tgMaybeAuto();
@@ -1462,9 +1488,11 @@
         try { syncPreview(window.cur || 'guwahati'); } catch (e2) {}
       };
     }
+    paintDataFresh();
     dashPatchLive(window.cur || 'guwahati');
     mapExtras();
     upgradeSheltersDash();
+    setInterval(paintDataFresh, 60 * 1000);
     setInterval(function () { dashPatchLive(window.cur || 'guwahati'); }, 10 * 60 * 1000);
   }
   function upgradeSheltersDash() {
