@@ -642,7 +642,7 @@
     var c = (window.COORDS || {})[key];
     if (!c) return;
     livePatch(c[0], c[1]).then(function (p) {
-      if (!p) return;
+      if (!p) { WG.liveFailed = true; paintDataFresh(); return; }
       WG.liveCache[key] = p;
       WG.liveAt = p.at;
       WG.liveFailed = false;
