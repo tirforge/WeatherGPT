@@ -13,6 +13,7 @@
 
   var WG = {
     liveAt: null,
+    liveFailed: false,
     autoTgSentFor: null,
     tgChat: '',
     tgAuto: false,
@@ -644,6 +645,7 @@
       if (!p) return;
       WG.liveCache[key] = p;
       WG.liveAt = p.at;
+      WG.liveFailed = false;
       var d = window.DATA[key];
       if (p.tempC != null) { d.temp = (Math.round(p.tempC * 10) / 10) + '°C'; d.feels = Math.round(p.tempC + 3) + '°C'; }
       if (p.hum != null) { d.hum = p.hum + '%'; d.humSub = 'Live · Open-Meteo'; }
@@ -651,7 +653,7 @@
       if (p.aqi != null) { d.aqi = String(p.aqi); d.aqiLabel = p.aqiStatus; d.pm = p.pm25 != null ? String(p.pm25) : d.pm; }
       if (p.forecast.length) d.forecast = p.forecast.map(function (f) { return [f.day, f.hi + '°/' + f.lo + '°', f.prob]; });
       if (key === window.cur) paintDashLive(key);
-    }).catch(function () { paintDataFresh(); });
+    }).catch(function () { WG.liveFailed = true; paintDataFresh(); });
   }
   function paintDataFresh() {
     var el = $('dataFresh');
@@ -659,7 +661,7 @@
     var cached = WG.liveCache[window.cur || ''];
     var at = cached && cached.at ? new Date(cached.at) : null;
     if (!at || isNaN(at.getTime())) {
-      el.textContent = 'Sample data · live check pending';
+      el.textContent = WG.liveFailed ? 'Sample data · live check failed' : 'Sample data · live check pending';
       el.className = 'fresh-badge is-sample';
       return;
     }
