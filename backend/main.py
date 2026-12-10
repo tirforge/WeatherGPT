@@ -95,9 +95,15 @@ async def chat(payload: dict):
     # Groq key stays server-side (never expose to browser). Falls back to grounded template.
     query = str(payload.get("query", ""))[:500]
     city = payload.get("city", {})
+    if isinstance(city, str):
+        city = {"name": city}
+    elif not isinstance(city, dict):
+        city = {}
     role = str(payload.get("role", "citizen"))
     lang = str(payload.get("lang", "English"))
     telemetry = payload.get("telemetry", {})
+    if not isinstance(telemetry, dict):
+        telemetry = {}
     if GROQ_API_KEY.startswith("gsk_"):
         try:
             async with httpx.AsyncClient(timeout=20) as client:
