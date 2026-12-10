@@ -1,6 +1,6 @@
 // WeatherGPT Documents PWA — offline shell cache + Red-alert push handler
-var CACHE = 'weathergpt-doc-v3';
-var CORE = ['./index.html', './city.html', './app.js', './plus.js', './manifest.json', './weather-logo.svg'];
+var CACHE = 'weathergpt-doc-v4';
+var CORE = ['./index.html', './city.html', './app.js?v=4.3', './plus.js?v=4.3', './manifest.json', './weather-logo.svg'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
 });
@@ -25,7 +25,14 @@ self.addEventListener('fetch', function (e) {
     }));
     return;
   }
-  e.respondWith(caches.match(e.request).then(function (hit) { return hit || fetch(e.request); }));
+  e.respondWith(caches.match(e.request).then(function (hit) {
+    if (hit) return hit;
+    return fetch(e.request).then(function (res) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+      return res;
+    });
+  }));
 });
 self.addEventListener('push', function (e) {
   var data = {};

@@ -41,7 +41,7 @@ language detection. Typing indicator while loading. USSD menu (`*99*68#`) for fe
 | `plus.js` | SOS, crowd reports, push, manager dashboard, USSD |
 | `telegram_bot_server.py` | Telegram bot (polling, no webhook needed) |
 | `config.example.js` | Key template — copy to `config.js` (gitignored) |
-| `manifest.json` / `service-worker.js` | PWA install + offline shell (cache `weathergpt-doc-v3`) |
+| `manifest.json` / `service-worker.js` | PWA install + offline shell (cache `weathergpt-doc-v4`) |
 | `backend/` | Optional FastAPI + MQTT scaffold for self-hosting |
 
 ## Run locally
