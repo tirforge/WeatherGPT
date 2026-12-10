@@ -180,7 +180,7 @@ function pinCityKey(){return q('city')||PINDB[q('pin')]||'guwahati'}
 (function(){LANG=q('lang')||'en';try{LANG=localStorage.getItem('wg-lang')||LANG}catch(e){}pin=q('pin')||'781001';var key=PINDB[pin]||q('city')||'guwahati';var mirror=false;if(!DATA[key]&&MIRROR[key]){cur=MIRROR[key];mirror=true;document.getElementById('mirrorNote').style.display='block'}else{cur=DATA[key]?key:'guwahati'}try{var t=localStorage.getItem('wg-theme-v2');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');document.getElementById('themeBtn').textContent='◑'}}catch(e){}applyLang();var ck=COORDS[pin]||COORDS[key]||COORDS[cur];if(!COORDS[pin]&&COORDS[key]){ck=COORDS[key]}initMap(ck[0],ck[1]);render();document.getElementById('modal').addEventListener('click',function(e){if(e.target===this){closeModal()}});document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeModal()}})})();
 </script>
 <script src="config.js"></script>
-<script src="app.js?v=4.0"></script>
-<script src="plus.js?v=4.0"></script>
+<script src="app.js?v=4.1"></script>
+<script src="plus.js?v=4.1"></script>
 </body>
 </html>
