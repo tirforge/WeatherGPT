@@ -2,4 +2,6 @@ config.js
 .env
 .DS_Store
 .tg_offset
+.tg_chats.json
+.crowd.json
 __pycache__/

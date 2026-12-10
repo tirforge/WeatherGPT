@@ -119,7 +119,9 @@ python telegram_bot_server.py
 
 Any host with outbound HTTPS works (VM, container, free worker). The bot writes its
 polling offset to `.tg_offset` (gitignored); persist that file if you want restarts to
-skip replayed updates.
+skip replayed updates. It also writes `.tg_chats.json` (seen-chat bridge list) and
+`.crowd.json` (crowd reports) next to the script — both gitignored runtime state,
+never commit them.
 
 ## Data sources
 
