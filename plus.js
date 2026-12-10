@@ -45,13 +45,16 @@
   if (typeof PINDB !== 'undefined') { for (var p in PINS_ADD) { if (!PINDB[p]) PINDB[p] = PINS_ADD[p]; } }
   // City-page mirrors become dead code once real entries exist (code prefers DATA over MIRROR).
   window.WGPLUS_CITIES = ['kolkata', 'bengaluru', 'patna', 'shimla'];
-  /* City page (?pin=) renders BEFORE this file loads, so re-render new cities. */
+  /* City page (?pin= / ?city=) renders BEFORE this file loads, so re-render new cities. */
   try {
     if (document.getElementById('pinForm2')) {
       var _m = /[?&]pin=(\d+)/.exec(location.search || '');
-      var _pk = _m && PINDB[_m[1]];
+      var _cm = /[?&]city=([^&]*)/.exec(location.search || '');
+      var _city = _cm ? decodeURIComponent(_cm[1].replace(/\+/g, ' ')) : '';
+      var _pk = _city || (_m && PINDB[_m[1]]);
       if (_pk && DATA[_pk]) {
         cur = _pk;
+        if (!_m) { for (var _pp in PINDB) { if (PINDB[_pp] === _pk) { pin = _pp; break; } } }
         try { var _mn = document.getElementById('mirrorNote'); if (_mn) _mn.style.display = 'none'; } catch (e) {}
         try { if (typeof map !== 'undefined' && map && COORDS[_pk]) map.setView([COORDS[_pk][0], COORDS[_pk][1]], 11); } catch (e) {}
         try { render(); } catch (e2) {}
