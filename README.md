@@ -68,6 +68,59 @@ Fill in `config.js` (never commit it):
 
 `mapStyle` (`osm` / `esri-sat`) needs no key.
 
+No `config.js` is fine: the dashboard falls back to deterministic advisories and the
+keyless live feeds. `config.js` is loaded as an optional script, so a host that does not
+ship it still serves a working (keyless) site.
+
+## Deploy
+
+**Static site (GitHub Pages).** There is no build step; every path is relative.
+
+1. Push `index.html`, `city.html`, `app.js`, `plus.js`, `manifest.json`,
+   `service-worker.js`, `weather-logo.svg`, and `config.example.js` to the deploy branch.
+2. Repo **Settings → Pages → Deploy from a branch**, branch `main`, folder `/ (root)`.
+3. Open `https://<user>.github.io/WeatherGPT-SIH26068/`. `city.html` deep links work as-is,
+   e.g. `.../city.html?pin=695001&city=thiruvananthapuram`.
+4. PWA install and the service worker require **HTTPS** (Pages provides it) or `localhost`.
+
+Because Pages serves the branch verbatim and `config.js` is gitignored, the public demo is
+keyless by design — **never commit API keys**. For a keyed deployment, host from a build
+artifact that injects `config.js` at deploy time (CI secret), or set `window.WG_CONFIG`
+from a deploy-only script outside this repo.
+
+**Shipping an update to returning PWA users.** Bump the shell cache and the query strings
+together, otherwise installed clients keep the old app shell:
+
+- `service-worker.js`: `CACHE = 'weathergpt-doc-vN'` (activate deletes older
+  `weathergpt-doc-*` caches).
+- `index.html` and `city.html`: `app.js?v=N` and `plus.js?v=N`.
+
+**Optional backend** (FastAPI + WebSocket, PostGIS, MQTT scaffold):
+
+```bash
+docker compose up --build
+# api      -> http://localhost:8000  (health: /api/health, docs: /docs)
+# postgis  -> localhost:5432 (db weathergpt / user wg)
+# mosquitto-> localhost:1883 (WIS2.0 topic plan: weathergpt/alerts/{city})
+```
+
+Environment: `GROQ_API_KEY` (optional), `GROQ_MODEL`, `GROQ_ENDPOINT`. The compose file
+ships a **dev** Postgres password (`wgpass`); change it and the MQTT config before any
+public host. Without Docker: `pip install -r backend/requirements.txt` then
+`uvicorn main:app --port 8000` from `backend/`.
+
+**Telegram bot** (long polling — no webhook, no inbound port needed):
+
+```bash
+export TELEGRAM_BOT_TOKEN="..."   # or set telegramBotToken in config.js
+export GROQ_API_KEY="..."         # optional; bot works without it
+python telegram_bot_server.py
+```
+
+Any host with outbound HTTPS works (VM, container, free worker). The bot writes its
+polling offset to `.tg_offset` (gitignored); persist that file if you want restarts to
+skip replayed updates.
+
 ## Data sources
 
 Open-Meteo (temperature, rain, wind, humidity, pressure), GloFAS river discharge,

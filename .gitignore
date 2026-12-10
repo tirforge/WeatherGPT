@@ -1,3 +1,5 @@
 config.js
 .env
 .DS_Store
+.tg_offset
+__pycache__/
