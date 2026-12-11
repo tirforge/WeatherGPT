@@ -1,9 +1,9 @@
-# WeatherGPT — SIH26068
+# WeatherGPT
 
 Multilingual conversational assistant for Indian weather and disaster information.
 Built for Smart India Hackathon 2026, Ministry of Earth Sciences (IMD), Disaster Management, Software category.
 
-- **Live demo:** https://tirforge.github.io/WeatherGPT-SIH26068/
+- **Live demo:** https://tirforge.github.io/WeatherGPT/
 - **Telegram bot:** [@Weathergpt_hackathon_bot](https://t.me/Weathergpt_hackathon_bot)
 
 Ask in words, get a plan: color alert (Green / Yellow / Orange / Red), the rule behind it,
